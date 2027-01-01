@@ -1,6 +1,8 @@
 package com.ki_bun.pioneer.component
 
+import android.content.ActivityNotFoundException
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -283,9 +285,16 @@ fun ProgressCard(
                         if (progressList.packageName.isNotEmpty()) {
                             IconButton(onClick = {
                                 val intent = context.packageManager.getLaunchIntentForPackage(progressList.packageName)
-                                Log.d("Launch","Intent = $intent")
-                                context.startActivity(intent)
-
+                                Log.d("Launch", "Intent = $intent")
+                                if (intent != null) {
+                                    try {
+                                        context.startActivity(intent)
+                                    } catch (e: ActivityNotFoundException) {
+                                        Toast.makeText(context, "Unable to launch app", Toast.LENGTH_SHORT).show()
+                                    }
+                                } else {
+                                    Toast.makeText(context, "App is not installed", Toast.LENGTH_SHORT).show()
+                                }
                             }) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.outline_exit_to_app_24),
